@@ -4,7 +4,7 @@
 const { app, BrowserWindow, dialog, ipcMain, Menu, shell, session } = require('electron');
 const fs = require('fs'); const path = require('path');
 
-const APP_VER = app.getVersion(), MK = 9;
+const APP_VER = app.getVersion(), MK = 10;
 const http = require('http');
 const { spawn } = require('child_process');
 const cfgPath = () => path.join(app.getPath('userData'), 'config.json');
@@ -170,6 +170,9 @@ function menu(){
       { type:'separator' },
       { label:'버전 정보', click:()=>{ const e=editorInfo(); dialog.showMessageBoxSync(win,{message:`이름표 v${APP_VER} (껍데기 MK${MK})`,detail:`편집기: ${e.mk||'?'}\n${e.override?'데이터 폴더의 업데이트 파일 사용':'설치된 기본 편집기'}\n\n데이터 폴더: ${cfg.dataDir||'(없음)'}\n편집기 파일: ${e.path}`}) } } ] },
     { label:'학습', submenu:[
+      { label:'한 번에 학습하기 (모아둔 자료 → 학습 → 새 모델 넣기)', click:()=>runBat('4_한번에학습.bat') },
+      { label:'이전 모델로 되돌리기', click:()=>runBat('5_이전모델로.bat') },
+      { type:'separator' },
       { label:'학습 모드 열기 (사진 넣고 놓침·잘못 표시 → 자료 쌓기)', click:()=>openTrainWindow() },
       { type:'separator' },
       { label:'1. 환경 설치 (Python · 처음 한 번 · 정밀 검수에도 필요)', click:()=>runBat('1_환경설치.bat') },
@@ -201,6 +204,7 @@ ipcMain.handle('nametag:py-status', async()=>pyStatus());
 ipcMain.handle('nametag:update-check', async(e,quiet)=>updCheck(!!quiet));
 ipcMain.handle('nametag:update-state', async()=>({...updState,repo:updRepo()}));
 ipcMain.handle('nametag:open-train', async()=>{ openTrainWindow(); return true });
+ipcMain.handle('nametag:train-run', async()=>{ runBat('4_한번에학습.bat'); return true });          /* MK10 [학습하기] */
 ipcMain.handle('nametag:pick-save', async(e,name)=>{ const r=await dialog.showSaveDialog(win,{defaultPath:name||undefined}); return r.canceled?null:r.filePath });
 
 /* 펫이 넘긴 폴더 열기: nametag.exe "<폴더 또는 사진>" → 그 폴더를 끌어다 놓은 것처럼 연다.

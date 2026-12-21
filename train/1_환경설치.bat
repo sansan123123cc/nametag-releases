@@ -39,4 +39,4 @@ echo.
 %VP% -c "import ultralytics;print('ultralytics',ultralytics.__version__)" || ( echo. & echo *** 설치 실패: ultralytics 가 안 깔렸다. 위 오류를 보고 다시 실행해라. & pause & exit /b 1 )
 echo.
 echo 설치 끝. 편집기 설정에서 [파이썬 정밀 검수] 를 켤 수 있고, 메뉴 [학습 - 2. 학습 시작] 도 된다.
-pause
+if not defined NT_NOPAUSE pause
