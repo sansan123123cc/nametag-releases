@@ -1,0 +1,390 @@
+diff --git a/editor/editor.html b/editor/editor.html
+index 17c96b2..c0d535c 100644
+--- a/editor/editor.html
++++ b/editor/editor.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>이름표 v4 MK9</title>
++<title>이름표 v4 MK10</title>
+ <style>
+ :root{
+   --ink:#131519; --panel:#1b1e24; --panel-2:#22262e; --line:#2e343f;
+@@ -538,6 +538,10 @@ body.nl .tagbar,body.nl .field[data-key]{display:none}
+ .subrow .ct{font-family:var(--mono);font-size:12px;color:var(--muted)}
+ 
+ /* 중복 찾기 */
++.lrn-ask{position:fixed;inset:0;background:rgba(6,8,11,.8);z-index:200;display:none;align-items:center;justify-content:center}.lrn-ask.on{display:flex}
++.lrn-box{background:#1b1e24;border:1px solid #2e343f;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:94vw}
++.lrn-top{align-self:stretch;display:flex;gap:8px;align-items:baseline;color:#e2e6ec}.lrn-top span{color:#8d95a3;font-size:12px}
++#lrnAskCv{max-width:min(860px,90vw);max-height:60vh;border-radius:8px}.lrn-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.lrn-note{font-size:11.5px;color:#8d95a3;max-width:640px;text-align:center;line-height:1.5}
+ .modal{position:fixed;inset:0;background:rgba(8,10,13,.94);z-index:50;display:none;flex-direction:column}
+ .modal.on{display:flex}
+ .modal .mhead{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);
+@@ -765,7 +769,7 @@ body.nl .tagbar,body.nl .field[data-key]{display:none}
+ <body>
+ 
+ <div class="bar">
+-  <div class="logo" title="이미지파일명편집기 4 · MK9 (설치형) (작은 수정마다 MK+1 · 큰 화면 개편은 버전+1)"><b>이름표</b> · MEDIA RENAMER <span style="color:#6f7885;letter-spacing:.04em">v4 MK9</span><span id="ntDataDir" style="color:#4e5868;font-size:11px;margin-left:8px"></span></div>
++  <div class="logo" title="이미지파일명편집기 4 · MK10 (설치형) (작은 수정마다 MK+1 · 큰 화면 개편은 버전+1)"><b>이름표</b> · MEDIA RENAMER <span style="color:#6f7885;letter-spacing:.04em">v4 MK10</span><span id="ntDataDir" style="color:#4e5868;font-size:11px;margin-left:8px"></span></div>
+   <div class="rule" id="ruleBox"></div>
+   <button class="btn primary" id="openBtn">폴더 열기</button>
+   <button class="btn" id="addBtn">+ 폴더 추가</button>
+@@ -1016,7 +1020,10 @@ body.nl .tagbar,body.nl .field[data-key]{display:none}
+           <div style="font-size:11.5px;color:var(--muted)">영상을 골라서 같은 폴더에 .webp 로. 크기·fps·품질 조절. 목록에서 고른 영상도 바로 넣을 수 있다.</div>
+         </div>
+         <div class="card" id="trainCard" style="display:none">
+-          <div class="card-h"><b>학습</b><div class="grow"></div><button class="btn" id="trOpenBtn" title="학습은 따로 연 창에서 (메뉴 [학습 → 학습 모드 열기]와 같음) · 평소 작업과 섞이지 않음">학습 모드 창 열기</button><button class="btn" id="trainExpBtn" style="display:none">그대로 내보내기</button></div>
++          <div class="card-h"><b>칠한 걸로 학습</b><span class="sub" id="lrnCnt" style="margin-left:8px"></span></div>
++          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px"><button class="btn primary" id="lrnAddBtn" title="고른 사진의 원본과 칠한 결과를 비교해서, 칠한 자리를 정답으로 쌓는다&#10;원본: 임시 칠이면 파일 그대로 · 이미 반영했으면 _원본 / 위쪽 #원본 폴더에서 찾음&#10;부위 이름은 모델이 그 자리에서 본 걸로 붙이고, 모르면 물어봄&#10;모델이 잡았는데 네가 안 칠한 자리는 '아님'으로 배움">칠한 거 학습 자료로 담기</button><button class="btn" id="lrnRunBtn" title="모아둔 자료로 학습 → 새 모델 넣기까지 한 번에 (검은 창 · 1~2시간)">학습하기</button></div>
++          <div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">평소처럼 칠하고 → 그 사진들 골라서 <b>[담기]</b> → 300장쯤 모이면 <b>[학습하기]</b>. 이미 칠해서 반영한 폴더도 원본(_원본 · #원본)만 있으면 통째로 담을 수 있다.</div>
++          <div class="card-h"><b>학습 (표시해서)</b><div class="grow"></div><button class="btn" id="trOpenBtn" title="학습은 따로 연 창에서 (메뉴 [학습 → 학습 모드 열기]와 같음) · 평소 작업과 섞이지 않음">학습 모드 창 열기</button><button class="btn" id="trainExpBtn" style="display:none">그대로 내보내기</button></div>
+           <div style="font-size:11.5px;color:var(--muted);line-height:1.5">따로 뜨는 창에 사진·폴더를 넣고, 모델이 잡은 영역을 보며 <b>놓침·잘못 잡음</b>을 표시하면 데이터 폴더 <code>train\</code>에 정답이 쌓인다. 평소 작업과 섞이지 않는다.<br>학습 실행은 위쪽 메뉴 <b>학습</b> → 환경 설치 → 학습 시작. <label class="opt2" style="display:none"><input type="checkbox" id="trainOkOnly"></label><span id="trainCnt" style="display:none"></span></div>
+         </div>
+         <div class="card">
+@@ -4892,7 +4899,7 @@ function edCenPaint(){
+   if(edIt)edIt.aiDone=true;
+   edDirty=true;
+ }
+-const CEN_KO={nipple_f:'유두',breast:'가슴',penis:'남성기',pussy:'여성기',anus:'항문',user:'직접'};
++const CEN_KO={nipple_f:'유두',nipples:'유두',testicles:'불알',breast:'가슴',penis:'남성기',pussy:'여성기',anus:'항문',user:'직접'};
+ function edBoxHit(p){
+   for(let i=edBoxes.length-1;i>=0;i--){const b=edBoxes[i];
+     if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return i}
+@@ -5939,6 +5946,128 @@ $('#trainExpBtn').onclick=async()=>{
+   });
+ };
+ 
++/* ===== MK10 칠한 걸로 배우기 =====
++   고른 사진마다 원본 ↔ 칠한 결과를 비교 → 바뀐 자리 = 가릴 곳(정답).
++   원본: 임시 칠이면 파일 그대로 · 이미 반영했으면 같은 폴더 _원본 / 위쪽 #원본\<폴더>\ 에서 찾음.
++   부위 이름: 모델이 원본의 그 자리에서 본 것 (점수 낮아도) · 아무것도 못 봤으면 물어봄.
++   모델이 잡았는데 안 칠한 자리 = "없음"으로 배움 (라벨에 안 들어감) · 칠한 게 하나도 없으면 배경 사진으로.
++   저장: train/images/<stem>.ext · train/masks/<stem>/<k>_<cls>_<label>.png · _배경.txt · train/_칠학습.jsonl */
++const LRN_LAB=[['pussy','여성기'],['penis','남성기'],['testicles','불알'],['anus','항문']];
++async function lrnFileAt(p){ try{ return await ntHandle(p,'file').getFile() }catch(e){ return null } }
++async function lrnFindOrig(it,cur){
++  if(!NT||!it.dir||!NT.fsPath)return null; const dp=NT.fsPath(it.dir); if(!dp)return null;
++  const sep=NT.sync&&NT.sync.platform==='win32'?'\\':'/', seg=dp.split(/[\\/]+/).filter((s,i)=>s||i===0), nm=it.name, c=[dp+sep+BK_DIR+sep+nm];
++  for(let up=1;up<=3&&up<seg.length;up++){ const anc=seg.slice(0,seg.length-up).join(sep), rel=seg.slice(seg.length-up);
++    c.push([anc,'#원본',...rel,nm].join(sep));
++    const r2=rel.filter(s=>!/^nsfw$/i.test(s)); if(r2.length&&r2.length!==rel.length)c.push([anc,'#원본',...r2,nm].join(sep)) }
++  for(const p of c){ const f=await lrnFileAt(p); if(f&&!(f.size===cur.size&&f.lastModified===cur.lastModified))return {file:f,path:p} }
++  return null }
++async function lrnPix(src,W,H){ const c=edCv(W,H), x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(src,0,0,W,H); return {cv:c,d:x.getImageData(0,0,W,H).data} }
++function lrnBoxSum(m,W,H,r){ const W1=W+1, I=new Int32Array(W1*(H+1));
++  for(let y=0;y<H;y++){ let s=0; for(let x=0;x<W;x++){ s+=m[y*W+x]; I[(y+1)*W1+x+1]=I[y*W1+x+1]+s } }
++  const o=new Int32Array(W*H);
++  for(let y=0;y<H;y++){ const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1); for(let x=0;x<W;x++){ const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1); o[y*W+x]=I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0] } } return o }
++/* 바뀐 픽셀 → 작은 틈 메우기(닫기) */
++function lrnDiffMask(a,b,W,H){ const m=new Uint8Array(W*H);
++  for(let i=0,q=0;i<W*H;i++,q+=4){ if(Math.abs(a[q]-b[q])+Math.abs(a[q+1]-b[q+1])+Math.abs(a[q+2]-b[q+2])>60)m[i]=1 }
++  const r=Math.max(2,Math.round(Math.min(W,H)/300)), d=lrnBoxSum(m,W,H,r), dm=new Uint8Array(W*H); for(let i=0;i<W*H;i++)dm[i]=d[i]>0?1:0;
++  const e=lrnBoxSum(dm,W,H,r), out=new Uint8Array(W*H);
++  for(let y=0;y<H;y++){ const h=Math.min(H,y+r+1)-Math.max(0,y-r); for(let x=0;x<W;x++){ out[y*W+x]=e[y*W+x]===h*(Math.min(W,x+r+1)-Math.max(0,x-r))?1:0 } }
++  for(let i=0;i<W*H;i++)if(m[i])out[i]=1; return out }
++function lrnComps(m,W,H,minA){ const lab=new Int32Array(W*H), st=new Int32Array(W*H), comps=[]; let n=0;
++  for(let i=0;i<W*H;i++){ if(!m[i]||lab[i])continue; n++; let sp=0,a=0,x0=W,y0=H,x1=0,y1=0; st[sp++]=i; lab[i]=n;
++    while(sp){ const p=st[--sp]; a++; const x=p%W,y=(p/W)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
++      for(let dy=-1;dy<=1;dy++){ const yy=y+dy; if(yy<0||yy>=H)continue; for(let dx=-1;dx<=1;dx++){ const xx=x+dx; if(xx<0||xx>=W)continue; const q=yy*W+xx; if(m[q]&&!lab[q]){ lab[q]=n; st[sp++]=q } } } }
++    if(a>=minA)comps.push({id:n,a,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}) }
++  return {lab,comps} }
++async function lrnDets(src,W,H){
++  try{ if(!await segHas())return null; const th={pussy:.08,penis:.08,anus:.08,testicles:.08}; return await segRun(src,W,H,th,new Set(Object.keys(th))) }
++  catch(e){ console.warn('칠 학습: 부위 찾기 실패',e); return null } }
++/* 칠한 덩어리 하나 → {부위: 픽셀 수} · 픽셀마다 그 자리를 덮는 박스 중 점수 제일 높은 부위 · 25% 안 되면 모름(null) */
++function lrnAssign(lab,c,W,dets){
++  const D=(dets||[]).map(d=>{ const gx=d.w*.15,gy=d.h*.15; return {l:d.label,s:d.score,X0:d.x-gx,Y0:d.y-gy,X1:d.x+d.w+gx,Y1:d.y+d.h+gy} }).filter(d=>!(d.X1<c.x||d.X0>c.x+c.w||d.Y1<c.y||d.Y0>c.y+c.h));
++  const own=new Map(), pick=new Uint8Array(c.w*c.h); let hit=0;
++  for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){ if(lab[y*W+x]!==c.id)continue; let b=-1,bs=-1; for(let k=0;k<D.length;k++){ const d=D[k]; if(x>=d.X0&&x<d.X1&&y>=d.Y0&&y<d.Y1&&d.s>bs){bs=d.s;b=k} }
++    if(b>=0){ pick[(y-c.y)*c.w+(x-c.x)]=b+1; own.set(D[b].l,(own.get(D[b].l)||0)+1); hit++ } }
++  if(hit<c.a*.25)return null;
++  const top=[...own.entries()].sort((a,b)=>b[1]-a[1])[0][0];
++  return {pick,D,top} }
++/* 모르는 덩어리 → 물어봄 · 부위 이름 / null(뺌) / 'skip'(이 사진 건너뜀) */
++function lrnAsk(cv,lab,c,W,name,k,n){
++  let m=$('#lrnAsk'); if(!m){ m=document.createElement('div'); m.id='lrnAsk'; m.className='lrn-ask';
++    m.innerHTML='<div class="lrn-box"><div class="lrn-top"><b>이 칠은 어느 부위?</b><span id="lrnAskInfo"></span></div><canvas id="lrnAskCv"></canvas><div class="lrn-btns" id="lrnAskBtns"></div><div class="lrn-note">모델이 원본의 이 자리에서 아무것도 못 봤다 (빨간 테두리 = 네가 칠한 곳). 고르면 그 부위로 배운다 · 숫자키 1~4 · 0 = 이 칠은 학습에서 뺌 · Esc = 이 사진 건너뜀</div></div>';
++    document.body.appendChild(m) }
++  const pad=Math.max(c.w,c.h)*.8, x0=Math.max(0,c.x-pad), y0=Math.max(0,c.y-pad), x1=Math.min(W,c.x+c.w+pad), y1=Math.min(cv.height,c.y+c.h+pad), s=Math.min(1,520/Math.max(x1-x0,y1-y0))*1.6;
++  const o=$('#lrnAskCv'); o.width=Math.round((x1-x0)*s); o.height=Math.round((y1-y0)*s); const g=o.getContext('2d'); g.drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);
++  const ov=edCv(c.w,c.h), oc=ov.getContext('2d'), id=oc.createImageData(c.w,c.h);
++  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){ if(lab[(y+c.y)*W+x+c.x]!==c.id)continue; const on=v=>v>=0&&v<c.w*c.h; const i=y*c.w+x,q=i*4;
++    const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{ const xx=x+dx,yy=y+dy; return xx<0||yy<0||xx>=c.w||yy>=c.h||lab[(yy+c.y)*W+xx+c.x]!==c.id });
++    if(edge){ id.data[q]=255; id.data[q+1]=60; id.data[q+2]=60; id.data[q+3]=255 } else { id.data[q]=255; id.data[q+1]=80; id.data[q+2]=80; id.data[q+3]=50 } }
++  oc.putImageData(id,0,0); g.imageSmoothingEnabled=false; g.drawImage(ov,(c.x-x0)*s,(c.y-y0)*s,c.w*s,c.h*s);
++  $('#lrnAskInfo').textContent=` ${name} · ${k}/${n}`;
++  return new Promise(res=>{ const B=$('#lrnAskBtns'); B.innerHTML='';
++    const done=v=>{ document.removeEventListener('keydown',kd,true); m.classList.remove('on'); res(v) };
++    LRN_LAB.forEach(([l,ko],i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=`${i+1} ${ko}`; b.onclick=()=>done(l); B.appendChild(b) });
++    const z=document.createElement('button'); z.className='btn'; z.textContent='0 뺌'; z.onclick=()=>done(null); B.appendChild(z);
++    const sk=document.createElement('button'); sk.className='btn'; sk.textContent='이 사진 건너뜀'; sk.onclick=()=>done('skip'); B.appendChild(sk);
++    const kd=e=>{ e.stopPropagation(); e.preventDefault(); if(e.key==='Escape')done('skip'); else if(e.key==='0')done(null); else { const i=+e.key-1; if(i>=0&&i<LRN_LAB.length)done(LRN_LAB[i][0]) } };
++    document.addEventListener('keydown',kd,true); m.classList.add('on') }) }
++/* 한 장 → {masks:[{cls,label,cv}], bg} 또는 null(건너뜀) */
++async function lrnOne(it,origF,paintF,ask){
++  const [A,B]=await Promise.all([createImageBitmap(origF),createImageBitmap(paintF)]);
++  try{
++    const W=A.width,H=A.height; if(B.width!==W||B.height!==H)return {why:'크기 다름'};
++    const [pa,pb]=await Promise.all([lrnPix(A,W,H),lrnPix(B,W,H)]);
++    const m=lrnDiffMask(pa.d,pb.d,W,H), {lab,comps}=lrnComps(m,W,H,Math.max(120,Math.round(W*H*.0002)));
++    if(!comps.length)return {masks:[],bg:true};
++    const dets=await lrnDets(A,W,H), per=new Map();
++    const add=(l,idx)=>{ if(!per.has(l))per.set(l,[]); per.get(l).push(idx) };
++    for(let k=0;k<comps.length;k++){ const c=comps[k], r=lrnAssign(lab,c,W,dets);
++      if(r){ const own=[]; for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){ const i=y*W+x; if(lab[i]!==c.id)continue; const p=r.pick[(y-c.y)*c.w+(x-c.x)]; add(p?r.D[p-1].l:r.top,i) } continue }
++      if(!ask)return {why:'부위 모름'};
++      const l=await ask(pa.cv,lab,c,W,it.name,k+1,comps.length); if(l==='skip')return null; if(!l)continue;
++      for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){ const i=y*W+x; if(lab[i]===c.id)add(l,i) } }
++    const masks=[];
++    for(const [l,arr] of per){ if(arr.length<60)continue; const cv=edCv(W,H), x=cv.getContext('2d'), id=x.createImageData(W,H); for(const i of arr){ const q=i*4; id.data[q]=id.data[q+1]=id.data[q+2]=255; id.data[q+3]=255 } x.putImageData(id,0,0); masks.push({cls:TRAIN_CLS[l],label:l,cv}) }
++    return {masks,bg:!masks.length&&!per.size} }
++  finally{ A.close&&A.close(); B.close&&B.close() } }
++async function lrnCount(){ if(!NT_DATA)return 0; try{ const d=ntHandle(ntJoin(NT_DATA,'train','masks'),'directory'); let n=0; for await(const [,h] of d.entries())if(h.kind==='directory')n++; return n }catch(e){ return 0 } }
++async function lrnCntUI(){ const e=$('#lrnCnt'); if(!e)return; const n=await lrnCount(); e.textContent=`모아둔 자료 ${n}장${n<300?' · 300장 넘으면 효과 확실':''}` }
++async function lrnCollect(list,opt={}){
++  if(!NT||!NT_DATA)throw new Error('설치형에서만 된다');
++  const root=ntHandle(ntJoin(NT_DATA,'train'),'directory'), imgs=await root.getDirectoryHandle('images',{create:true}), msks=await root.getDirectoryHandle('masks',{create:true});
++  const r={ok:0,bg:0,noOrig:[],skip:0,fail:0,parts:{}}, log=[];
++  for(const it of list){ try{
++    const cur=it.handle?await it.handle.getFile():it.file; let origF,paintF,op=null;
++    if(it.paintBlob){ origF=cur; paintF=it.paintBlob }
++    else{ const o=await lrnFindOrig(it,cur); if(!o){ r.noOrig.push(it.name); continue } origF=o.file; paintF=cur; op=o.path }
++    const res=await lrnOne(it,origF,paintF,opt.ask===false?null:lrnAsk);
++    if(!res||res.why){ r.skip++; continue }
++    const stem=((it.path||'')+'/'+base(it.name)).replace(/^\//,'').replace(/[\\/]+/g,'__').replace(/[^0-9A-Za-z가-힣._-]+/g,'_').replace(/^#삭제_/,'');
++    await writeInto(imgs,stem+ext(it.name),origF);
++    const md=await msks.getDirectoryHandle(stem,{create:true}); for await(const [n] of md.entries()){ try{ await md.removeEntry(n) }catch(e){} }
++    if(res.bg){ await writeInto(md,'_배경.txt',new Blob(['칠한 곳 없음 (원본=결과)'])); r.bg++ }
++    for(let k=0;k<res.masks.length;k++){ const mk=res.masks[k], blob=await new Promise(z=>mk.cv.toBlob(z,'image/png')); await writeInto(md,`${k}_${mk.cls}_${mk.label}.png`,blob); r.parts[mk.label]=(r.parts[mk.label]||0)+1 }
++    if(res.masks.length)r.ok++;
++    log.push({stem,file:(it.path||'')+'/'+it.name,orig:op||'(임시 칠)',masks:res.masks.map(m=>m.label),bg:!!res.bg,t:Date.now(),mk:'칠학습'});
++    if(opt.onStep)opt.onStep(r,list.length);
++  }catch(e){ r.fail++; console.warn('칠 학습',it.name,e) } }
++  try{ const h=await root.getFileHandle('_칠학습.jsonl',{create:true}); const old=await (await h.getFile()).text(); const w=await h.createWritable(); await w.write(old+log.map(x=>JSON.stringify(x)).join('\n')+(log.length?'\n':'')); await w.close() }catch(e){}
++  return r }
++if(NT&&$('#lrnAddBtn')){
++  $('#lrnAddBtn').onclick=()=>{ const list=[...sel].map(i=>items[i]).filter(Boolean);
++    if(!list.length){ say('담을 사진을 골라라 (칠한 것 · Ctrl+A 로 전부)','err'); return }
++    fsRun('칠한 거 학습 자료로 담기',async()=>{
++      const r=await lrnCollect(list,{onStep:(r,n)=>say(`학습 자료 담는 중 ${r.ok+r.bg+r.skip+r.fail+r.noOrig.length}/${n}`)});
++      const pt=Object.entries(r.parts).map(([l,n])=>(CEN_KO[l]||l)+' '+n).join(' · ');
++      say(`학습 자료 ${r.ok}장 담음${pt?` (${pt})`:''}${r.bg?` · 칠 없는 사진 ${r.bg}장(배경으로)`:''}${r.skip?` · 건너뜀 ${r.skip}`:''}${r.noOrig.length?` · 원본 못 찾음 ${r.noOrig.length}장 (임시 칠도 없고 _원본·#원본에도 없음)`:''}${r.fail?` · 실패 ${r.fail}`:''}`,r.fail||r.noOrig.length?'err':'ok');
++      lrnCntUI() }) };
++  $('#lrnRunBtn').onclick=async()=>{ const n=await lrnCount();
++    if(!n){ say('모아둔 학습 자료가 없다 · 먼저 [칠한 거 학습 자료로 담기]','err'); return }
++    if(!confirm(`모아둔 자료 ${n}장으로 학습한다.${n<100?'\n\n⚠ 100장 안 됨 · 거의 안 바뀔 수 있다 (300장↑ 권장)':''}\n\n· 검은 창이 뜨고 그래픽카드로 1~2시간 (창 닫으면 멈춤)\n· 처음이면 환경 설치(10분쯤)부터 알아서 함\n· 끝나면 새 모델이 바로 들어감 → 이름표 껐다 켜면 씀\n· 이전 모델은 데이터 폴더 models\\_이전 에 남음 (메뉴 [학습 → 이전 모델로 되돌리기])`))return;
++    try{ await NT.trainRun(); say('학습 창을 띄웠다 · 끝나면 이름표를 껐다 켜라','ok') }catch(e){ say('학습 못 띄움: '+(e.message||e),'err') } };
++  lrnCntUI(); setInterval(lrnCntUI,15000) }
++
+ /* ---- MK4 학습 모드: 모델이 잡은 영역을 보고 놓침(칠하기)/잘못 잡음(클릭)을 표시 → 정답 저장
+    저장: train/images/<stem>.ext · train/masks/<stem>/<k>_<cls>_<label>.png (맞음 + 놓침) · <stem>/_표시.json · train/_학습표시.jsonl
+    잘못 잡음은 빠짐 → 그 자리는 "없음"으로 배움 (과칠 줄이기) · 아무것도 없으면 _배경.txt (배경 사진으로 배움) ---- */
+diff --git a/package.json b/package.json
+index e0eab36..ae0c52e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "nametag",
+   "productName": "이름표",
+-  "version": "4.1.2",
++  "version": "4.1.3",
+   "description": "이미지파일명편집기 v4 (설치형)",
+   "main": "src/main.js",
+   "author": "youjh",
+diff --git a/src/main.js b/src/main.js
+index f2fea2b..7f27a38 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -4,7 +4,7 @@
+ const { app, BrowserWindow, dialog, ipcMain, Menu, shell, session } = require('electron');
+ const fs = require('fs'); const path = require('path');
+ 
+-const APP_VER = app.getVersion(), MK = 9;
++const APP_VER = app.getVersion(), MK = 10;
+ const http = require('http');
+ const { spawn } = require('child_process');
+ const cfgPath = () => path.join(app.getPath('userData'), 'config.json');
+@@ -170,6 +170,9 @@ function menu(){
+       { type:'separator' },
+       { label:'버전 정보', click:()=>{ const e=editorInfo(); dialog.showMessageBoxSync(win,{message:`이름표 v${APP_VER} (껍데기 MK${MK})`,detail:`편집기: ${e.mk||'?'}\n${e.override?'데이터 폴더의 업데이트 파일 사용':'설치된 기본 편집기'}\n\n데이터 폴더: ${cfg.dataDir||'(없음)'}\n편집기 파일: ${e.path}`}) } } ] },
+     { label:'학습', submenu:[
++      { label:'한 번에 학습하기 (모아둔 자료 → 학습 → 새 모델 넣기)', click:()=>runBat('4_한번에학습.bat') },
++      { label:'이전 모델로 되돌리기', click:()=>runBat('5_이전모델로.bat') },
++      { type:'separator' },
+       { label:'학습 모드 열기 (사진 넣고 놓침·잘못 표시 → 자료 쌓기)', click:()=>openTrainWindow() },
+       { type:'separator' },
+       { label:'1. 환경 설치 (Python · 처음 한 번 · 정밀 검수에도 필요)', click:()=>runBat('1_환경설치.bat') },
+@@ -201,6 +204,7 @@ ipcMain.handle('nametag:py-status', async()=>pyStatus());
+ ipcMain.handle('nametag:update-check', async(e,quiet)=>updCheck(!!quiet));
+ ipcMain.handle('nametag:update-state', async()=>({...updState,repo:updRepo()}));
+ ipcMain.handle('nametag:open-train', async()=>{ openTrainWindow(); return true });
++ipcMain.handle('nametag:train-run', async()=>{ runBat('4_한번에학습.bat'); return true });          /* MK10 [학습하기] */
+ ipcMain.handle('nametag:pick-save', async(e,name)=>{ const r=await dialog.showSaveDialog(win,{defaultPath:name||undefined}); return r.canceled?null:r.filePath });
+ 
+ /* 펫이 넘긴 폴더 열기: nametag.exe "<폴더 또는 사진>" → 그 폴더를 끌어다 놓은 것처럼 연다.
+diff --git a/src/preload.js b/src/preload.js
+index 885e426..4ec6221 100644
+--- a/src/preload.js
++++ b/src/preload.js
+@@ -75,6 +75,7 @@ window.nametag = { info:()=>ipcRenderer.invoke('nametag:info'), sync:NT_INFO, mo
+   py:{ start:()=>ipcRenderer.invoke('nametag:py-start'), stop:()=>ipcRenderer.invoke('nametag:py-stop'), status:()=>ipcRenderer.invoke('nametag:py-status') },
+   update:{ check:(q)=>ipcRenderer.invoke('nametag:update-check',!!q), state:()=>ipcRenderer.invoke('nametag:update-state'), on:(fn)=>ipcRenderer.on('nametag:update-state',(_,st)=>fn(st)) },
+   openTrain:()=>ipcRenderer.invoke('nametag:open-train'),
++  trainRun:()=>ipcRenderer.invoke('nametag:train-run'),
+   onTool:(fn)=>ipcRenderer.on('nametag:open-tool',(_,t)=>fn(t)),
+   onCmd:(fn)=>ipcRenderer.on('nametag:cmd',async(_,m)=>{ try{ const r=await fn(m.cmd,m.args); ipcRenderer.send('nametag:cmd-result',{id:m.id,ok:true,result:r===undefined?null:JSON.parse(JSON.stringify(r))}) }catch(e){ ipcRenderer.send('nametag:cmd-result',{id:m.id,ok:false,error:String(e&&e.message||e)}) } }),
+   get mode(){ try{ return new URLSearchParams(location.search).get('mode')||'' }catch(e){ return '' } } };
+diff --git "a/train/1_\355\231\230\352\262\275\354\204\244\354\271\230.bat" "b/train/1_\355\231\230\352\262\275\354\204\244\354\271\230.bat"
+index 29f3298..b73d1a5 100644
+--- "a/train/1_\355\231\230\352\262\275\354\204\244\354\271\230.bat"
++++ "b/train/1_\355\231\230\352\262\275\354\204\244\354\271\230.bat"
+@@ -39,4 +39,4 @@ echo.
+ %VP% -c "import ultralytics;print('ultralytics',ultralytics.__version__)" || ( echo. & echo *** ��ġ ����: ultralytics �� �� ��ȴ�. �� ������ ���� �ٽ� �����ض�. & pause & exit /b 1 )
+ echo.
+ echo ��ġ ��. ������ �������� [���̽� ���� �˼�] �� �� �� �ְ�, �޴� [�н� - 2. �н� ����] �� �ȴ�.
+-pause
++if not defined NT_NOPAUSE pause
+diff --git "a/train/3_\353\252\250\353\215\270\353\204\243\352\270\260.bat" "b/train/3_\353\252\250\353\215\270\353\204\243\352\270\260.bat"
+index f72c632..0d8f55f 100644
+--- "a/train/3_\353\252\250\353\215\270\353\204\243\352\270\260.bat"
++++ "b/train/3_\353\252\250\353\215\270\353\204\243\352\270\260.bat"
+@@ -1,9 +1,5 @@
+ @echo off
+ cd /d "%~dp0"
+-if not exist out\ntd11_seg_v5_1024.onnx ( echo �н� ���(out\ntd11_seg_v5_1024.onnx)�� ����. [2. �н� ����] ����. & pause & exit /b 1 )
+-if not exist ..\models mkdir ..\models
+-if not exist ..\models\_���� mkdir ..\models\_����
+-for %%f in (..\models\*.onnx) do ( move /y "%%f" "..\models\_����\%%~nxf.%date:~0,4%%date:~5,2%%date:~8,2%" >nul )
+-copy /y out\ntd11_seg_v5_1024.onnx ..\models\ntd11_seg_v5_1024.onnx >nul
+-echo models\ntd11_seg_v5_1024.onnx �� �־���. �����⿡�� [���� - ���ΰ�ħ] �ϸ� �� ���� ����.
++if not exist venv\Scripts\python.exe ( echo ���� [1. ȯ�� ��ġ] �� �ض�. & pause & exit /b 1 )
++venv\Scripts\python.exe install.py
+ pause
+diff --git "a/train/4_\355\225\234\353\262\210\354\227\220\355\225\231\354\212\265.bat" "b/train/4_\355\225\234\353\262\210\354\227\220\355\225\231\354\212\265.bat"
+new file mode 100644
+index 0000000..4e2e646
+--- /dev/null
++++ "b/train/4_\355\225\234\353\262\210\354\227\220\355\225\231\354\212\265.bat"
+@@ -0,0 +1,16 @@
++@echo off
++setlocal
++cd /d "%~dp0"
++title �̸�ǥ �� ���� �н�
++echo [�̸�ǥ] ��Ƶ� �ڷ� ���� �� �н� �� �� �� �ֱ� (â ������ ����)
++echo.
++set NT_NOPAUSE=1
++if not exist venv\Scripts\python.exe (
++  echo ó���̶� �н� ȯ����� ��ġ�Ѵ�. 10���� �ɸ���...
++  call 1_ȯ�漳ġ.bat
++)
++if not exist venv\Scripts\python.exe ( echo ȯ�� ��ġ�� �� �ƴ�. �� �޽����� ���� �޴� [�н� - 1. ȯ�� ��ġ] �� �ٽ� �ض�. & pause & exit /b 1 )
++venv\Scripts\python.exe train.py --install
++echo.
++echo ��. �̸�ǥ�� ���� �Ѹ� �� ���� ����.
++pause
+diff --git "a/train/5_\354\235\264\354\240\204\353\252\250\353\215\270\353\241\234.bat" "b/train/5_\354\235\264\354\240\204\353\252\250\353\215\270\353\241\234.bat"
+new file mode 100644
+index 0000000..c47b2e1
+--- /dev/null
++++ "b/train/5_\354\235\264\354\240\204\353\252\250\353\215\270\353\241\234.bat"
+@@ -0,0 +1,5 @@
++@echo off
++cd /d "%~dp0"
++if not exist venv\Scripts\python.exe ( echo ���� [1. ȯ�� ��ġ] �� �ض�. & pause & exit /b 1 )
++venv\Scripts\python.exe install.py --undo
++pause
+diff --git a/train/README.txt b/train/README.txt
+index acdf735..ca1b3c3 100644
+--- a/train/README.txt
++++ b/train/README.txt
+@@ -4,6 +4,18 @@
+ 목적: 함장이 칠하고 고친 결과로 애니 seg 모델(ntd11 v5)을 함장 그림체에 맞게 이어서 학습한다.
+ 결과 모델은 models\ 폴더로 들어가고, 편집기가 자동으로 쓴다.
+ 
++[MK10 · 제일 쉬운 길: 칠한 걸로 학습]
++ 1. 평소처럼 칠한다 (임시 칠이든, 이미 반영했든).
++ 2. 그 사진들을 골라서 ③ 정리 탭 [칠한 거 학습 자료로 담기].
++    원본 ↔ 칠한 결과를 비교해서 칠한 자리를 정답으로 쌓는다.
++    원본은 임시 칠이면 파일 그대로, 반영했으면 같은 폴더 _원본\ 이나 위쪽 #원본\<폴더>\ 에서 찾는다.
++    부위 이름은 모델이 그 자리에서 본 걸로 붙이고, 모르는 칠만 물어본다 (1~4 · 0 = 뺌).
++    모델이 잡았는데 안 칠한 자리는 "아님"으로 배운다 (헛칠 줄이기). 칠한 게 없으면 배경 사진으로.
++ 3. 300장쯤 모이면 [학습하기] (메뉴 [학습 → 한 번에 학습하기] 와 같음).
++    환경 설치(처음만) → 학습 → 새 모델 넣기까지 검은 창 하나로. 끝나면 이름표 껐다 켜기.
++    마음에 안 들면 메뉴 [학습 → 이전 모델로 되돌리기].
++ 기본 모델(.pt)은 train\base\ 나 models\ 에 있으면 된다.
++
+ [준비물]
+ - NVIDIA 그래픽카드(권장, VRAM 8GB 이상). 없으면 CPU로도 되지만 매우 느리다.
+   RTX 50xx(블랙웰)는 CUDA 12.8용 torch가 필요 → 1_환경설치.bat 이 cu128 로 깐다. 드라이버는 최신으로.
+diff --git a/train/install.py b/train/install.py
+new file mode 100644
+index 0000000..544fbc6
+--- /dev/null
++++ b/train/install.py
+@@ -0,0 +1,36 @@
++# 이름표 학습 결과 → 편집기가 쓰는 애니 seg 모델 자리(데이터폴더\models\local_ntd11_seg_v5.bin)로 넣기 (MK10)
++#   python install.py         : out\ntd11_seg_v5_1024.onnx 를 넣음 · 있던 건 models\_이전\ 으로
++#   python install.py --undo  : models\_이전\ 의 가장 최근 것으로 되돌림 (지금 것도 _이전 으로)
++import os, sys, json, shutil, time, glob
++HERE=os.path.dirname(os.path.abspath(__file__)); D=os.path.join(os.path.dirname(HERE),'models'); OLD=os.path.join(D,'_이전')
++KEY='local:ntd11_seg_v5'; BIN=os.path.join(D,'local_ntd11_seg_v5.bin'); JSN=os.path.join(D,'local_ntd11_seg_v5.json')
++def stash(tag):
++    os.makedirs(OLD,exist_ok=True); st=time.strftime('%Y%m%d_%H%M%S')
++    if os.path.exists(BIN):
++        shutil.move(BIN,os.path.join(OLD,f'{st}_{tag}.bin'))
++        if os.path.exists(JSN): shutil.move(JSN,os.path.join(OLD,f'{st}_{tag}.json'))
++def put(src,name,imgsz):
++    shutil.copy(src,BIN+'.쓰는중'); os.replace(BIN+'.쓰는중',BIN)
++    json.dump({'name':name,'imgsz':imgsz,'t':int(time.time()*1000),'key':KEY,'size':os.path.getsize(BIN)},open(JSN,'w',encoding='utf8'),ensure_ascii=False)
++def main():
++    os.makedirs(D,exist_ok=True)
++    if '--undo' in sys.argv:
++        c=sorted(glob.glob(os.path.join(OLD,'*.bin')),key=os.path.getmtime)
++        if not c: print('되돌릴 이전 모델이 없다 (models\\_이전 비어 있음)'); return 1
++        last=c[-1]; meta={}
++        try: meta=json.load(open(last[:-4]+'.json',encoding='utf8'))
++        except Exception: pass
++        tmp=last+'.꺼냄'; shutil.move(last,tmp); stash('되돌리기전')
++        put(tmp,meta.get('name') or '애니 seg · 이전 모델',meta.get('imgsz') or 1024); os.remove(tmp)
++        try: os.remove(last[:-4]+'.json')
++        except Exception: pass
++        print('되돌림 →',meta.get('name') or os.path.basename(last)); print('이름표를 껐다 켜면 이 모델을 쓴다.'); return 0
++    src=os.path.join(HERE,'out','ntd11_seg_v5_1024.onnx')
++    if not os.path.exists(src): print('학습 결과가 없다 (out\\ntd11_seg_v5_1024.onnx) · 먼저 학습'); return 1
++    n=0
++    try: n=len(os.listdir(os.path.join(HERE,'dataset','images','train')))+len(os.listdir(os.path.join(HERE,'dataset','images','val')))
++    except Exception: pass
++    stash('교체전')
++    put(src,'애니 seg · 학습본 %s (%d장)'%(time.strftime('%Y-%m-%d'),n),1024)
++    print('새 모델 넣음 →',BIN); print('이전 모델은 models\\_이전 에 있다 (메뉴 [학습 → 이전 모델로 되돌리기]).'); print('이름표를 껐다 켜면 새 모델을 쓴다.'); return 0
++if __name__=='__main__': sys.exit(main() or 0)
+diff --git a/train/train.py b/train/train.py
+index 5e12799..f5cc154 100644
+--- a/train/train.py
++++ b/train/train.py
+@@ -8,9 +8,11 @@ HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+ sys.path.insert(0,HERE)
+ import prepare
+ n=prepare.main()
+-if n<20: print('자료가 너무 적다 (20장 미만). 편집기에서 더 내보내라.'); sys.exit(1)
++if n<20: print('자료가 너무 적다 (20장 미만). 편집기에서 [칠한 거 학습 자료로 담기]로 더 모아라.'); sys.exit(1)
+ base=glob.glob(os.path.join(HERE,'base','*.pt'))
+-if not base: print('base\\ 폴더에 ntd11_anime_nsfw_segm_v5.pt 를 넣어라 (zip 안에 있음).'); sys.exit(1)
++if not base: base=[p for p in glob.glob(os.path.join(os.path.dirname(HERE),'models','*.pt')) if 'ntd11' in os.path.basename(p).lower()]   # MK10: 정밀 검수용으로 models\ 에 넣어둔 것도 씀
++if not base: print('기본 모델(.pt)이 없다 · train\\base\\ 나 models\\ 에 ntd11_anime_nsfw_segm_v5.pt 를 넣어라 (animeNSFWDetection_v50.zip 안에 있음).'); sys.exit(1)
++print('기본 모델:',base[0])
+ from ultralytics import YOLO
+ import torch
+ print('CUDA:',torch.cuda.is_available())
+@@ -23,4 +25,7 @@ best=os.path.join(HERE,'runs','finetune','weights','best.pt')
+ p=YOLO(best).export(format='onnx',imgsz=IMGSZ,opset=17,simplify=True,dynamic=False)
+ os.makedirs(os.path.join(HERE,'out'),exist_ok=True)
+ dst=os.path.join(HERE,'out','ntd11_seg_v5_%d.onnx'%IMGSZ); shutil.copy(p,dst)
+-print('완료 →',dst); print('이제 메뉴 [학습 → 3. 모델 넣기]')
++print('완료 →',dst)
++if '--install' in sys.argv:                                   # MK10 [학습하기]: 바로 편집기 모델로 넣음
++    import install; install.main()
++else: print('이제 메뉴 [학습 → 3. 모델 넣기]')
